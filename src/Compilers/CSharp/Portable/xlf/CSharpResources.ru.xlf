@@ -1062,6 +1062,11 @@
         <target state="translated">Оператор goto не может переходить к расположению после объявления using.</target>
         <note />
       </trans-unit>
+      <trans-unit id="ERR_GuardBodyMustExit">
+        <source>The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</source>
+        <target state="new">The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ERR_HiddenPositionalMember">
         <source>The positional member '{0}' found corresponding to this parameter is hidden.</source>
         <target state="translated">Обнаруженный позиционный элемент "{0}", соответствующий этому параметру, скрыт.</target>

@@ -2812,6 +2812,59 @@
     </FactoryComment>
   </Node>
 
+  <Node Name="GuardStatementSyntax" Base="StatementSyntax">
+    <Kind Name="GuardStatement"/>
+    <Field Name="AttributeLists" Type="SyntaxList&lt;AttributeListSyntax&gt;" Override="true"/>
+    <Field Name="GuardKeyword" Type="SyntaxToken">
+      <Kind Name="GuardKeyword"/>
+      <PropertyComment>
+        <summary>
+          Gets a SyntaxToken that represents the guard keyword.
+        </summary>
+      </PropertyComment>
+    </Field>
+    <Field Name="OpenParenToken" Type="SyntaxToken">
+      <Kind Name="OpenParenToken"/>
+      <PropertyComment>
+        <summary>
+          Gets a SyntaxToken that represents the open parenthesis before the guard statement's condition expression.
+        </summary>
+      </PropertyComment>
+    </Field>
+    <Field Name="Condition" Type="ExpressionSyntax">
+      <PropertyComment>
+        <summary>
+          Gets an ExpressionSyntax that represents the condition of the guard statement.
+        </summary>
+      </PropertyComment>
+    </Field>
+    <Field Name="CloseParenToken" Type="SyntaxToken">
+      <Kind Name="CloseParenToken"/>
+      <PropertyComment>
+        <summary>
+          Gets a SyntaxToken that represents the close parenthesis after the guard statement's condition expression.
+        </summary>
+      </PropertyComment>
+    </Field>
+    <Field Name="Body" Type="BlockSyntax">
+      <PropertyComment>
+        <summary>
+          Gets a BlockSyntax that represents the body to execute when the condition is false.
+          This block must exit the current scope.
+        </summary>
+      </PropertyComment>
+    </Field>
+    <TypeComment>
+      <summary>
+        Represents a guard statement syntax. The body executes when the condition is false
+        and must exit the current scope (return, throw, break, continue, or goto).
+      </summary>
+    </TypeComment>
+    <FactoryComment>
+      <summary>Creates a GuardStatementSyntax node.</summary>
+    </FactoryComment>
+  </Node>
+
   <Node Name="SwitchStatementSyntax" Base="StatementSyntax" SkipConvenienceFactories="true">
     <Kind Name="SwitchStatement"/>
     <Field Name="AttributeLists" Type="SyntaxList&lt;AttributeListSyntax&gt;" Override="true"/>

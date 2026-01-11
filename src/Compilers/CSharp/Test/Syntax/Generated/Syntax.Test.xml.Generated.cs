@@ -424,6 +424,9 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         private static Syntax.InternalSyntax.ElseClauseSyntax GenerateElseClause()
             => InternalSyntaxFactory.ElseClause(InternalSyntaxFactory.Token(SyntaxKind.ElseKeyword), GenerateBlock());
 
+        private static Syntax.InternalSyntax.GuardStatementSyntax GenerateGuardStatement()
+            => InternalSyntaxFactory.GuardStatement(new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.AttributeListSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.GuardKeyword), InternalSyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), InternalSyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock());
+
         private static Syntax.InternalSyntax.SwitchStatementSyntax GenerateSwitchStatement()
             => InternalSyntaxFactory.SwitchStatement(new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.AttributeListSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.SwitchKeyword), null, GenerateIdentifierName(), null, InternalSyntaxFactory.Token(SyntaxKind.OpenBraceToken), new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.SwitchSectionSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.CloseBraceToken));
 
@@ -2434,6 +2437,21 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
 
             Assert.Equal(SyntaxKind.ElseKeyword, node.ElseKeyword.Kind);
             Assert.NotNull(node.Statement);
+
+            AttachAndCheckDiagnostics(node);
+        }
+
+        [Fact]
+        public void TestGuardStatementFactoryAndProperties()
+        {
+            var node = GenerateGuardStatement();
+
+            Assert.Equal(default, node.AttributeLists);
+            Assert.Equal(SyntaxKind.GuardKeyword, node.GuardKeyword.Kind);
+            Assert.Equal(SyntaxKind.OpenParenToken, node.OpenParenToken.Kind);
+            Assert.NotNull(node.Condition);
+            Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind);
+            Assert.NotNull(node.Body);
 
             AttachAndCheckDiagnostics(node);
         }
@@ -7522,6 +7540,32 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         }
 
         [Fact]
+        public void TestGuardStatementTokenDeleteRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new TokenDeleteRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            if(!oldNode.IsMissing)
+            {
+                Assert.NotEqual(oldNode, newNode);
+            }
+
+            Assert.NotNull(newNode);
+            Assert.True(newNode.IsMissing, "No tokens => missing");
+        }
+
+        [Fact]
+        public void TestGuardStatementIdentityRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new IdentityRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            Assert.Same(oldNode, newNode);
+        }
+
+        [Fact]
         public void TestSwitchStatementTokenDeleteRewriter()
         {
             var oldNode = GenerateSwitchStatement();
@@ -10774,6 +10818,9 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         private static ElseClauseSyntax GenerateElseClause()
             => SyntaxFactory.ElseClause(SyntaxFactory.Token(SyntaxKind.ElseKeyword), GenerateBlock());
 
+        private static GuardStatementSyntax GenerateGuardStatement()
+            => SyntaxFactory.GuardStatement(new SyntaxList<AttributeListSyntax>(), SyntaxFactory.Token(SyntaxKind.GuardKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), SyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock());
+
         private static SwitchStatementSyntax GenerateSwitchStatement()
             => SyntaxFactory.SwitchStatement(new SyntaxList<AttributeListSyntax>(), SyntaxFactory.Token(SyntaxKind.SwitchKeyword), default(SyntaxToken), GenerateIdentifierName(), default(SyntaxToken), SyntaxFactory.Token(SyntaxKind.OpenBraceToken), new SyntaxList<SwitchSectionSyntax>(), SyntaxFactory.Token(SyntaxKind.CloseBraceToken));
 
@@ -12785,6 +12832,21 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
             Assert.Equal(SyntaxKind.ElseKeyword, node.ElseKeyword.Kind());
             Assert.NotNull(node.Statement);
             var newNode = node.WithElseKeyword(node.ElseKeyword).WithStatement(node.Statement);
+            Assert.Equal(node, newNode);
+        }
+
+        [Fact]
+        public void TestGuardStatementFactoryAndProperties()
+        {
+            var node = GenerateGuardStatement();
+
+            Assert.Equal(default, node.AttributeLists);
+            Assert.Equal(SyntaxKind.GuardKeyword, node.GuardKeyword.Kind());
+            Assert.Equal(SyntaxKind.OpenParenToken, node.OpenParenToken.Kind());
+            Assert.NotNull(node.Condition);
+            Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind());
+            Assert.NotNull(node.Body);
+            var newNode = node.WithAttributeLists(node.AttributeLists).WithGuardKeyword(node.GuardKeyword).WithOpenParenToken(node.OpenParenToken).WithCondition(node.Condition).WithCloseParenToken(node.CloseParenToken).WithBody(node.Body);
             Assert.Equal(node, newNode);
         }
 
@@ -17865,6 +17927,32 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         public void TestElseClauseIdentityRewriter()
         {
             var oldNode = GenerateElseClause();
+            var rewriter = new IdentityRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            Assert.Same(oldNode, newNode);
+        }
+
+        [Fact]
+        public void TestGuardStatementTokenDeleteRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new TokenDeleteRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            if(!oldNode.IsMissing)
+            {
+                Assert.NotEqual(oldNode, newNode);
+            }
+
+            Assert.NotNull(newNode);
+            Assert.True(newNode.IsMissing, "No tokens => missing");
+        }
+
+        [Fact]
+        public void TestGuardStatementIdentityRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
             var rewriter = new IdentityRewriter();
             var newNode = rewriter.Visit(oldNode);
 

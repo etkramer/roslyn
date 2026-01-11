@@ -121,6 +121,7 @@ namespace Microsoft.CodeAnalysis.CSharp
         SwitchStatement,
         SwitchDispatch,
         IfStatement,
+        GuardStatement,
         DoStatement,
         WhileStatement,
         ForStatement,
@@ -3899,6 +3900,37 @@ namespace Microsoft.CodeAnalysis.CSharp
             if (condition != this.Condition || consequence != this.Consequence || alternativeOpt != this.AlternativeOpt)
             {
                 var result = new BoundIfStatement(this.Syntax, condition, consequence, alternativeOpt, this.HasErrors);
+                result.CopyAttributes(this);
+                return result;
+            }
+            return this;
+        }
+    }
+
+    internal sealed partial class BoundGuardStatement : BoundStatement
+    {
+        public BoundGuardStatement(SyntaxNode syntax, BoundExpression condition, BoundStatement body, bool hasErrors = false)
+            : base(BoundKind.GuardStatement, syntax, hasErrors || condition.HasErrors() || body.HasErrors())
+        {
+
+            RoslynDebug.Assert(condition is object, "Field 'condition' cannot be null (make the type nullable in BoundNodes.xml to remove this check)");
+            RoslynDebug.Assert(body is object, "Field 'body' cannot be null (make the type nullable in BoundNodes.xml to remove this check)");
+
+            this.Condition = condition;
+            this.Body = body;
+        }
+
+        public BoundExpression Condition { get; }
+        public BoundStatement Body { get; }
+
+        [DebuggerStepThrough]
+        public override BoundNode? Accept(BoundTreeVisitor visitor) => visitor.VisitGuardStatement(this);
+
+        public BoundGuardStatement Update(BoundExpression condition, BoundStatement body)
+        {
+            if (condition != this.Condition || body != this.Body)
+            {
+                var result = new BoundGuardStatement(this.Syntax, condition, body, this.HasErrors);
                 result.CopyAttributes(this);
                 return result;
             }
@@ -9100,6 +9132,8 @@ namespace Microsoft.CodeAnalysis.CSharp
                     return VisitSwitchDispatch((BoundSwitchDispatch)node, arg);
                 case BoundKind.IfStatement:
                     return VisitIfStatement((BoundIfStatement)node, arg);
+                case BoundKind.GuardStatement:
+                    return VisitGuardStatement((BoundGuardStatement)node, arg);
                 case BoundKind.DoStatement:
                     return VisitDoStatement((BoundDoStatement)node, arg);
                 case BoundKind.WhileStatement:
@@ -9471,6 +9505,7 @@ namespace Microsoft.CodeAnalysis.CSharp
         public virtual R VisitSwitchStatement(BoundSwitchStatement node, A arg) => this.DefaultVisit(node, arg);
         public virtual R VisitSwitchDispatch(BoundSwitchDispatch node, A arg) => this.DefaultVisit(node, arg);
         public virtual R VisitIfStatement(BoundIfStatement node, A arg) => this.DefaultVisit(node, arg);
+        public virtual R VisitGuardStatement(BoundGuardStatement node, A arg) => this.DefaultVisit(node, arg);
         public virtual R VisitDoStatement(BoundDoStatement node, A arg) => this.DefaultVisit(node, arg);
         public virtual R VisitWhileStatement(BoundWhileStatement node, A arg) => this.DefaultVisit(node, arg);
         public virtual R VisitForStatement(BoundForStatement node, A arg) => this.DefaultVisit(node, arg);
@@ -9707,6 +9742,7 @@ namespace Microsoft.CodeAnalysis.CSharp
         public virtual BoundNode? VisitSwitchStatement(BoundSwitchStatement node) => this.DefaultVisit(node);
         public virtual BoundNode? VisitSwitchDispatch(BoundSwitchDispatch node) => this.DefaultVisit(node);
         public virtual BoundNode? VisitIfStatement(BoundIfStatement node) => this.DefaultVisit(node);
+        public virtual BoundNode? VisitGuardStatement(BoundGuardStatement node) => this.DefaultVisit(node);
         public virtual BoundNode? VisitDoStatement(BoundDoStatement node) => this.DefaultVisit(node);
         public virtual BoundNode? VisitWhileStatement(BoundWhileStatement node) => this.DefaultVisit(node);
         public virtual BoundNode? VisitForStatement(BoundForStatement node) => this.DefaultVisit(node);
@@ -10222,6 +10258,12 @@ namespace Microsoft.CodeAnalysis.CSharp
             this.Visit(node.Condition);
             this.Visit(node.Consequence);
             this.Visit(node.AlternativeOpt);
+            return null;
+        }
+        public override BoundNode? VisitGuardStatement(BoundGuardStatement node)
+        {
+            this.Visit(node.Condition);
+            this.Visit(node.Body);
             return null;
         }
         public override BoundNode? VisitDoStatement(BoundDoStatement node)
@@ -11495,6 +11537,12 @@ namespace Microsoft.CodeAnalysis.CSharp
             BoundStatement consequence = (BoundStatement)this.Visit(node.Consequence);
             BoundStatement? alternativeOpt = (BoundStatement?)this.Visit(node.AlternativeOpt);
             return node.Update(condition, consequence, alternativeOpt);
+        }
+        public override BoundNode? VisitGuardStatement(BoundGuardStatement node)
+        {
+            BoundExpression condition = (BoundExpression)this.Visit(node.Condition);
+            BoundStatement body = (BoundStatement)this.Visit(node.Body);
+            return node.Update(condition, body);
         }
         public override BoundNode? VisitDoStatement(BoundDoStatement node)
         {
@@ -16040,6 +16088,13 @@ namespace Microsoft.CodeAnalysis.CSharp
             new TreeDumperNode("hasErrors", node.HasErrors, null)
         }
         );
+        public override TreeDumperNode VisitGuardStatement(BoundGuardStatement node, object? arg) => new TreeDumperNode("guardStatement", null, new TreeDumperNode[]
+        {
+            new TreeDumperNode("condition", null, new TreeDumperNode[] { Visit(node.Condition, null) }),
+            new TreeDumperNode("body", null, new TreeDumperNode[] { Visit(node.Body, null) }),
+            new TreeDumperNode("hasErrors", node.HasErrors, null)
+        }
+        );
         public override TreeDumperNode VisitDoStatement(BoundDoStatement node, object? arg) => new TreeDumperNode("doStatement", null, new TreeDumperNode[]
         {
             new TreeDumperNode("locals", node.Locals, null),
@@ -17354,6 +17409,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 BoundKind.YieldReturnStatement => PipelinePhase.StateMachineRewriting,
                 BoundKind.YieldBreakStatement => PipelinePhase.StateMachineRewriting,
                 BoundKind.IfStatement => PipelinePhase.LocalRewriting,
+                BoundKind.GuardStatement => PipelinePhase.LocalRewriting,
                 BoundKind.UsingStatement => PipelinePhase.LocalRewriting,
                 BoundKind.UnconvertedSwitchExpression => PipelinePhase.InitialBinding,
                 BoundKind.SpillSequence => PipelinePhase.Spilling,

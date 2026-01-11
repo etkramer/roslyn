@@ -75,6 +75,9 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case SyntaxKind.IfStatement:
                     result = BindIfStatement((IfStatementSyntax)node, diagnostics);
                     break;
+                case SyntaxKind.GuardStatement:
+                    result = BindGuardStatement((GuardStatementSyntax)node, diagnostics);
+                    break;
                 case SyntaxKind.SwitchStatement:
                     result = BindSwitchStatement((SwitchStatementSyntax)node, diagnostics);
                     break;
@@ -332,6 +335,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case SyntaxKind.ExpressionStatement:
                 case SyntaxKind.LockStatement:
                 case SyntaxKind.IfStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.YieldReturnStatement:
                 case SyntaxKind.ReturnStatement:
                 case SyntaxKind.ThrowStatement:
@@ -2643,6 +2647,13 @@ namespace Microsoft.CodeAnalysis.CSharp
         {
             alternative = null;
             return false;
+        }
+
+        private BoundStatement BindGuardStatement(GuardStatementSyntax node, BindingDiagnosticBag diagnostics)
+        {
+            var condition = BindBooleanExpression(node.Condition, diagnostics);
+            var body = BindBlock(node.Body, diagnostics);
+            return new BoundGuardStatement(node, condition, body);
         }
 #nullable disable
 

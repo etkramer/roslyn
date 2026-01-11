@@ -8114,6 +8114,9 @@ To remove the warning, you can use /reference instead (set the Embed Interop Typ
   <data name="ERR_RuntimeDoesNotSupportExtendedLayoutTypes" xml:space="preserve">
     <value>The target runtime does not support extended layout types.</value>
   </data>
+  <data name="ERR_GuardBodyMustExit" xml:space="preserve">
+    <value>The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</value>
+  </data>
   <data name="ERR_MisplacedExtension" xml:space="preserve">
     <value>An extension member syntax is disallowed in nested position within an extension member syntax</value>
   </data>

@@ -1818,6 +1818,28 @@ namespace Microsoft.CodeAnalysis.CSharp
             return null;
         }
 
+        public override BoundNode VisitGuardStatement(BoundGuardStatement node)
+        {
+            // Guard statement: guard (condition) { body }
+            // - condition is evaluated
+            // - if condition is false, body executes (and must exit scope)
+            // - if condition is true, body is skipped and execution continues after guard
+
+            VisitCondition(node.Condition);
+            TLocalState trueState = StateWhenTrue;
+            TLocalState falseState = StateWhenFalse;
+
+            // Visit body in false state (when guard fails)
+            SetState(falseState);
+            VisitStatement(node.Body);
+            // Body is expected to exit scope, so state after body is unreachable
+            // but we still need to handle cases where it doesn't (error reported elsewhere)
+
+            // After guard, continue with true state (condition was true, guard passed)
+            SetState(trueState);
+            return null;
+        }
+
         public override BoundNode VisitTryStatement(BoundTryStatement node)
         {
             var oldPending = SavePending(); // we do not allow branches into a try statement

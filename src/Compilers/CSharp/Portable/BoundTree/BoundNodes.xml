@@ -1224,6 +1224,11 @@
     <Field Name="AlternativeOpt" Type="BoundStatement?"/>
   </Node>
 
+  <Node Name="BoundGuardStatement" Base="BoundStatement" DoesNotSurvive="LocalRewriting">
+    <Field Name="Condition" Type="BoundExpression"/>
+    <Field Name="Body" Type="BoundStatement"/>
+  </Node>
+
   <AbstractNode Name="BoundLoopStatement" Base="BoundStatement">
     <Field Name="BreakLabel" Type="LabelSymbol"/>
     <Field Name="ContinueLabel" Type="LabelSymbol"/>

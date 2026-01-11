@@ -8290,6 +8290,8 @@ done:
                         return this.ParseGotoStatement(attributes);
                     case SyntaxKind.IfKeyword:
                         return this.ParseIfStatement(attributes);
+                    case SyntaxKind.GuardKeyword:
+                        return this.ParseGuardStatement(attributes);
                     case SyntaxKind.ElseKeyword:
                         // Including 'else' keyword to handle 'else without if' error cases 
                         return this.ParseMisplacedElse(attributes);
@@ -9168,6 +9170,7 @@ done:
                 case SyntaxKind.ForEachKeyword:
                 case SyntaxKind.GotoKeyword:
                 case SyntaxKind.IfKeyword:
+                case SyntaxKind.GuardKeyword:
                 case SyntaxKind.ElseKeyword:
                 case SyntaxKind.LockKeyword:
                 case SyntaxKind.ReturnKeyword:
@@ -10060,6 +10063,18 @@ done:
                 this.ParseExpressionForParenthesizedConstruct(),
                 this.EatToken(SyntaxKind.CloseParenToken),
                 this.ParseEmbeddedStatement());
+        }
+
+        private GuardStatementSyntax ParseGuardStatement(SyntaxList<AttributeListSyntax> attributes)
+        {
+            Debug.Assert(this.CurrentToken.Kind == SyntaxKind.GuardKeyword);
+            return _syntaxFactory.GuardStatement(
+                attributes,
+                this.EatToken(SyntaxKind.GuardKeyword),
+                this.EatToken(SyntaxKind.OpenParenToken),
+                this.ParseExpressionForParenthesizedConstruct(),
+                this.EatToken(SyntaxKind.CloseParenToken),
+                this.ParseBlock(attributes: default));
         }
 
         private ReturnStatementSyntax ParseReturnStatement(SyntaxList<AttributeListSyntax> attributes)
@@ -11104,6 +11119,7 @@ done:
                 case SyntaxKind.ForEachKeyword:
                 case SyntaxKind.GotoKeyword:
                 case SyntaxKind.IfKeyword:
+                case SyntaxKind.GuardKeyword:
                 case SyntaxKind.ElseKeyword:
                 case SyntaxKind.LockKeyword:
                 case SyntaxKind.ReturnKeyword:

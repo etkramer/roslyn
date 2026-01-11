@@ -1062,6 +1062,11 @@
         <target state="translated">goto は using 宣言より後の位置にはジャンプできません。</target>
         <note />
       </trans-unit>
+      <trans-unit id="ERR_GuardBodyMustExit">
+        <source>The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</source>
+        <target state="new">The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ERR_HiddenPositionalMember">
         <source>The positional member '{0}' found corresponding to this parameter is hidden.</source>
         <target state="translated">このパラメーターに対応する位置にあるメンバー '{0}' が非表示になっています。</target>

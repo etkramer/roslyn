@@ -395,6 +395,30 @@ namespace Microsoft.CodeAnalysis.CSharp
             return base.VisitSwitchStatement(node);
         }
 
+        public override BoundNode VisitGuardStatement(BoundGuardStatement node)
+        {
+            // Guard statement: guard (condition) { body }
+            // Body executes when condition is false and must exit the scope
+
+            VisitCondition(node.Condition);
+            var trueState = StateWhenTrue;
+            var falseState = StateWhenFalse;
+
+            // Visit body in false state (when guard fails)
+            SetState(falseState);
+            VisitStatement(node.Body);
+
+            // Check if body is still reachable (didn't exit)
+            if (this.State.Alive)
+            {
+                Diagnostics.Add(ErrorCode.ERR_GuardBodyMustExit, node.Body.Syntax.GetLastToken().GetLocation());
+            }
+
+            // After guard, continue with true state (condition passed)
+            SetState(trueState);
+            return null;
+        }
+
         public override BoundNode VisitBlock(BoundBlock node)
         {
             var parentBlock = _currentBlock;

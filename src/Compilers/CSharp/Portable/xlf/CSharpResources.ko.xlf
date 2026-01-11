@@ -1062,6 +1062,11 @@
         <target state="translated">goto는 using 선언 뒤 위치로 이동할 수 없습니다.</target>
         <note />
       </trans-unit>
+      <trans-unit id="ERR_GuardBodyMustExit">
+        <source>The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</source>
+        <target state="new">The body of a guard statement must exit the current scope (return, throw, break, continue, or goto)</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ERR_HiddenPositionalMember">
         <source>The positional member '{0}' found corresponding to this parameter is hidden.</source>
         <target state="translated">이 매개 변수에 해당 하는 위치 멤버 '{0}'이(가) 숨겨집니다.</target>

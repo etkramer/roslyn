@@ -466,6 +466,7 @@ statement
   | fixed_statement
   | for_statement
   | goto_statement
+  | guard_statement
   | if_statement
   | labeled_statement
   | local_declaration_statement
@@ -528,6 +529,10 @@ for_statement
 
 goto_statement
   : attribute_list* 'goto' ('case' | 'default')? expression? ';'
+  ;
+
+guard_statement
+  : attribute_list* 'guard' '(' expression ')' block
   ;
 
 if_statement
@@ -1488,6 +1493,7 @@ keyword
   | 'for'
   | 'foreach'
   | 'goto'
+  | 'guard'
   | 'if'
   | 'implicit'
   | 'in'

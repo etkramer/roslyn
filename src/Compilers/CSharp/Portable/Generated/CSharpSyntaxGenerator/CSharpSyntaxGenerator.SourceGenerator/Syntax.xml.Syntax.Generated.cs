@@ -8439,6 +8439,102 @@ public sealed partial class ElseClauseSyntax : CSharpSyntaxNode
     public ElseClauseSyntax WithStatement(StatementSyntax statement) => Update(this.ElseKeyword, statement);
 }
 
+/// <summary>
+/// Represents a guard statement syntax. The body executes when the condition is false
+/// and must exit the current scope (return, throw, break, continue, or goto).
+/// </summary>
+/// <remarks>
+/// <para>This node is associated with the following syntax kinds:</para>
+/// <list type="bullet">
+/// <item><description><see cref="SyntaxKind.GuardStatement"/></description></item>
+/// </list>
+/// </remarks>
+public sealed partial class GuardStatementSyntax : StatementSyntax
+{
+    private SyntaxNode? attributeLists;
+    private ExpressionSyntax? condition;
+    private BlockSyntax? body;
+
+    internal GuardStatementSyntax(InternalSyntax.CSharpSyntaxNode green, SyntaxNode? parent, int position)
+      : base(green, parent, position)
+    {
+    }
+
+    public override SyntaxList<AttributeListSyntax> AttributeLists => new SyntaxList<AttributeListSyntax>(GetRed(ref this.attributeLists, 0));
+
+    /// <summary>
+    /// Gets a SyntaxToken that represents the guard keyword.
+    /// </summary>
+    public SyntaxToken GuardKeyword => new SyntaxToken(this, ((InternalSyntax.GuardStatementSyntax)this.Green).guardKeyword, GetChildPosition(1), GetChildIndex(1));
+
+    /// <summary>
+    /// Gets a SyntaxToken that represents the open parenthesis before the guard statement's condition expression.
+    /// </summary>
+    public SyntaxToken OpenParenToken => new SyntaxToken(this, ((InternalSyntax.GuardStatementSyntax)this.Green).openParenToken, GetChildPosition(2), GetChildIndex(2));
+
+    /// <summary>
+    /// Gets an ExpressionSyntax that represents the condition of the guard statement.
+    /// </summary>
+    public ExpressionSyntax Condition => GetRed(ref this.condition, 3)!;
+
+    /// <summary>
+    /// Gets a SyntaxToken that represents the close parenthesis after the guard statement's condition expression.
+    /// </summary>
+    public SyntaxToken CloseParenToken => new SyntaxToken(this, ((InternalSyntax.GuardStatementSyntax)this.Green).closeParenToken, GetChildPosition(4), GetChildIndex(4));
+
+    /// <summary>
+    /// Gets a BlockSyntax that represents the body to execute when the condition is false.
+    /// This block must exit the current scope.
+    /// </summary>
+    public BlockSyntax Body => GetRed(ref this.body, 5)!;
+
+    internal override SyntaxNode? GetNodeSlot(int index)
+        => index switch
+        {
+            0 => GetRedAtZero(ref this.attributeLists)!,
+            3 => GetRed(ref this.condition, 3)!,
+            5 => GetRed(ref this.body, 5)!,
+            _ => null,
+        };
+
+    internal override SyntaxNode? GetCachedSlot(int index)
+        => index switch
+        {
+            0 => this.attributeLists,
+            3 => this.condition,
+            5 => this.body,
+            _ => null,
+        };
+
+    public override void Accept(CSharpSyntaxVisitor visitor) => visitor.VisitGuardStatement(this);
+    public override TResult? Accept<TResult>(CSharpSyntaxVisitor<TResult> visitor) where TResult : default => visitor.VisitGuardStatement(this);
+
+    public GuardStatementSyntax Update(SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, BlockSyntax body)
+    {
+        if (attributeLists != this.AttributeLists || guardKeyword != this.GuardKeyword || openParenToken != this.OpenParenToken || condition != this.Condition || closeParenToken != this.CloseParenToken || body != this.Body)
+        {
+            var newNode = SyntaxFactory.GuardStatement(attributeLists, guardKeyword, openParenToken, condition, closeParenToken, body);
+            var annotations = GetAnnotations();
+            return annotations?.Length > 0 ? newNode.WithAnnotations(annotations) : newNode;
+        }
+
+        return this;
+    }
+
+    internal override StatementSyntax WithAttributeListsCore(SyntaxList<AttributeListSyntax> attributeLists) => WithAttributeLists(attributeLists);
+    public new GuardStatementSyntax WithAttributeLists(SyntaxList<AttributeListSyntax> attributeLists) => Update(attributeLists, this.GuardKeyword, this.OpenParenToken, this.Condition, this.CloseParenToken, this.Body);
+    public GuardStatementSyntax WithGuardKeyword(SyntaxToken guardKeyword) => Update(this.AttributeLists, guardKeyword, this.OpenParenToken, this.Condition, this.CloseParenToken, this.Body);
+    public GuardStatementSyntax WithOpenParenToken(SyntaxToken openParenToken) => Update(this.AttributeLists, this.GuardKeyword, openParenToken, this.Condition, this.CloseParenToken, this.Body);
+    public GuardStatementSyntax WithCondition(ExpressionSyntax condition) => Update(this.AttributeLists, this.GuardKeyword, this.OpenParenToken, condition, this.CloseParenToken, this.Body);
+    public GuardStatementSyntax WithCloseParenToken(SyntaxToken closeParenToken) => Update(this.AttributeLists, this.GuardKeyword, this.OpenParenToken, this.Condition, closeParenToken, this.Body);
+    public GuardStatementSyntax WithBody(BlockSyntax body) => Update(this.AttributeLists, this.GuardKeyword, this.OpenParenToken, this.Condition, this.CloseParenToken, body);
+
+    internal override StatementSyntax AddAttributeListsCore(params AttributeListSyntax[] items) => AddAttributeLists(items);
+    public new GuardStatementSyntax AddAttributeLists(params AttributeListSyntax[] items) => WithAttributeLists(this.AttributeLists.AddRange(items));
+    public GuardStatementSyntax AddBodyAttributeLists(params AttributeListSyntax[] items) => WithBody(this.Body.WithAttributeLists(this.Body.AttributeLists.AddRange(items)));
+    public GuardStatementSyntax AddBodyStatements(params StatementSyntax[] items) => WithBody(this.Body.WithStatements(this.Body.Statements.AddRange(items)));
+}
+
 /// <summary>Represents a switch statement syntax.</summary>
 /// <remarks>
 /// <para>This node is associated with the following syntax kinds:</para>
